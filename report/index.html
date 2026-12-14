@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>devctl-pair — The Round Trip That Lied</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:.5rem;text-align:left;vertical-align:top}
+tr.pass td{background:#eaf7ea}tr.fail td{background:#fdecec}code{font-family:ui-monospace,monospace;font-size:.9em}
+pre{background:#111;color:#eee;padding:1rem;overflow:auto;border-radius:6px;font-size:.82rem}
+.badge{display:inline-block;padding:.1rem .5rem;border-radius:4px;background:#111;color:#fff}
+</style></head><body>
+<h1>devctl-pair: The Round Trip That Lied</h1>
+<p><span class="badge">QNX 8.0.0</span> <span class="badge">QEMU x86_64</span>
+<span class="badge">qcc -Vgcc_ntox86_64</span></p>
+<p>A <code>devctl()</code> call can return success, and a readback can return
+exactly what the client sent, while the driver applied something else —
+because client and driver disagree on the payload layout and the command
+code never changed. devctl-pair catches that before release with an ABI
+layout checker plus a live client&times;driver matrix whose probe asks the
+driver what it <em>actually applied</em>.</p>
+<p>Guest: <code>QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64</code> (mkqnximage qemu x86_64, TCG emulation).</p>
+
+<h2>Compatibility matrix (real QEMU runs, each combination twice)</h2>
+<table><tr><th>Client</th><th>Driver</th><th>Requested</th><th>Read back</th>
+<th>Actually applied</th><th>Verdict</th></tr>
+<tr class='pass'><td>client v1</td><td>driver v1</td><td>left=20 right=80<br><code>14 00 50 00</code></td><td>left=20 right=80 (rc=0)<br><code>14 00 50 00</code></td><td>left=20 right=80 (rc=0)</td><td><strong>PASS</strong><br>2/2 runs identical</td></tr>
+<tr class='fail'><td>client v1</td><td>driver v2</td><td>left=20 right=80<br><code>14 00 50 00</code></td><td>left=20 right=80 (rc=0)<br><code>14 00 50 00</code></td><td>left=80 right=20 (rc=0)</td><td><strong>SILENT-MISMATCH caught</strong><br>2/2 runs identical</td></tr>
+<tr class='fail'><td>client v2</td><td>driver v1</td><td>left=20 right=80<br><code>50 00 14 00 00 00 00 00</code></td><td>left=20 right=80 (rc=0)<br><code>50 00 14 00 00 00 00 00</code></td><td>left=80 right=20 (rc=0)</td><td><strong>SILENT-MISMATCH caught</strong><br>2/2 runs identical</td></tr>
+<tr class='pass'><td>client v2</td><td>driver v2</td><td>left=20 right=80<br><code>50 00 14 00 00 00 00 00</code></td><td>left=20 right=80 (rc=0)<br><code>50 00 14 00 00 00 00 00</code></td><td>left=20 right=80 (rc=0)</td><td><strong>PASS</strong><br>2/2 runs identical</td></tr>
+</table>
+<p>Every row: <code>SETVOL rc=0</code> and readback matches the request.
+Only the applied-state probe separates the clean rows from the lying ones.</p>
+
+<h2>Before / Fixed</h2>
+<p><strong>Before</strong> (client v1 &times; driver v2): requested left=20 right=80,
+readback left=20 right=80 — applied <strong>left=80 right=20</strong>.
+The channels are swapped and nothing reported an error.</p>
+<p><strong>Fixed</strong> (client v2 &times; driver v2, both on the v2 layout):
+requested left=20 right=80, readback left=20 right=80,
+applied <strong>left=20 right=80</strong> — mismatch gone, proven by the
+same live QEMU run, not by inspection.</p>
+
+<h2>ABI checker</h2>
+<p><code>tools/abi_check.py headers/v1/audiovol.h headers/v2/audiovol.h</code>
+verdict: <strong>LAYOUT-CHANGED</strong> (exit 2). Identical headers verdict
+COMPATIBLE (exit 0). Offsets are cross-checked against a host-compiled
+<code>offsetof()</code> probe and compile-checked with
+<code>qcc -Vgcc_ntox86_64</code> when the SDP is present.</p>
+<ul><li>struct size changed: 4 -&gt; 8 bytes</li><li>field &#x27;flags&#x27; added at offset 4 (uint16_t)</li><li>field &#x27;left&#x27; moved: offset 0 -&gt; 2</li><li>field &#x27;pad&#x27; added at offset 6 (uint16_t)</li><li>field &#x27;right&#x27; moved: offset 2 -&gt; 0</li><li>field order changed: [&#x27;left&#x27;, &#x27;right&#x27;] -&gt; [&#x27;right&#x27;, &#x27;left&#x27;]</li></ul><p>Predicted risk:</p><ul><li>size change: a peer sending the old size leaves trailing fields zero/garbage on the new side (and vice versa)</li><li>SILENT-MISMATCH RISK: &#x27;left&#x27; moved from offset 0 to 2; an old peer&#x27;s bytes land in a different field, devctl() still returns success and a raw readback still looks correct</li><li>SILENT-MISMATCH RISK: &#x27;right&#x27; moved from offset 2 to 0; an old peer&#x27;s bytes land in a different field, devctl() still returns success and a raw readback still looks correct</li></ul>
+
+<h2>Reproduce</h2>
+<pre>./build.sh                                    # qcc, QNX SDP 8.0
+python3 tools/abi_check.py headers/v1/audiovol.h headers/v2/audiovol.h
+python3 tests/test_abi_check.py
+python3 tools/run_matrix.py --image-dir ~/qnxvm2 --log evidence/matrix-raw.txt
+python3 report/generate_report.py</pre>
+<p>Full step-by-step: <code>codelab/the-round-trip-that-lied.md</code>.
+Raw guest output: <code>evidence/matrix-raw-2026-12-14.txt</code>.</p>
+</body></html>
