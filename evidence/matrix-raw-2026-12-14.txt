@@ -1,0 +1,165 @@
+spawn qemu-system-x86_64 -smp 2 --cpu max -m 2G -drive file=/home/hatch/qnxvm2/output/disk-qemu.vmdk,if=ide,id=drv0 -netdev user,id=net0,hostfwd=tcp::2222-:22 -device virtio-net-pci,netdev=net0,mac=52:54:00:ff:98:86 -nographic -kernel /home/hatch/qnxvm2/output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0
+c[?7l[2J[0mSeaBIOS (version 1.16.3-debian-1.16.3-2)
+
+
+iPXE (https://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+7EFCADB0+7EF0ADB0 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+Booting from ROM..
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+---> Starting devb
+# ---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+---> Starting sshd
+Memory fault (core dumped) 
+---> Starting misc
+
+To exit QEMU, type <ctrl>a x
+
+[?7hProcess count:22
+Startup complete
+
+# echo ===DEVCTL-PAIR-MATRIX-START===
+===DEVCTL-PAIR-MATRIX-START===
+# uname -a
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+# chmod 755 /data/home/root/client_v1 /data/home/root/client_v2 /data/home/root/driver_v1 /data/home/root/driver_v2
+# ls -l /data/home/root/
+total 108
+-rwxr-xr-x  1 root root 13552 2026-12-14 05:27 client_v1
+-rwxr-xr-x  1 root root 13552 2026-12-14 05:27 client_v2
+-rwxr-xr-x  1 root root 13952 2026-12-14 05:27 driver_v1
+-rwxr-xr-x  1 root root 13952 2026-12-14 05:27 driver_v2
+# echo ===COMBO client_v1 driver_v1===
+===COMBO client_v1 driver_v1===
+# /data/home/root/driver_v1 &
+[1] 389122
+# driver v1 ready
+
+# /data/home/root/client_v1; echo client_exit=$?
+client v1 REQUESTED left=20 right=80
+client REQUESTED bytes=14 00 50 00
+driver v1 SETVOL raw=14 00 50 00 applied left=20 right=80
+SETVOL rc=0
+client READBACK bytes=14 00 50 00
+GETVOL readback left=20 right=80 rc=0 -> READBACK OK
+APPLIED actual left=20 right=80 rc=0 -> APPLIED OK
+VERDICT PASS
+client_exit=0
+# /data/home/root/client_v1; echo client_exit=$?
+client v1 REQUESTED left=20 right=80
+client REQUESTED bytes=14 00 50 00
+driver v1 SETVOL raw=14 00 50 00 applied left=20 right=80
+SETVOL rc=0
+client READBACK bytes=14 00 50 00
+GETVOL readback left=20 right=80 rc=0 -> READBACK OK
+APPLIED actual left=20 right=80 rc=0 -> APPLIED OK
+VERDICT PASS
+client_exit=0
+# slay driver_v1; sleep 1; echo driver_stopped
+driver_stopped
+[1] + Terminated           /data/home/root/driver_v1 
+# echo ===COMBO client_v2 driver_v1===
+===COMBO client_v2 driver_v1===
+# /data/home/root/driver_v1 &
+[1] 483330
+# driver v1 ready
+
+# /data/home/root/client_v2; echo client_exit=$?
+client v2 REQUESTED left=20 right=80
+client REQUESTED bytes=50 00 14 00 00 00 00 00
+driver v1 SETVOL raw=50 00 14 00 applied left=80 right=20
+SETVOL rc=0
+client READBACK bytes=50 00 14 00 00 00 00 00
+GETVOL readback left=20 right=80 rc=0 -> READBACK OK
+APPLIED actual left=80 right=20 rc=0 -> *** SILENT MISMATCH: readback lied, driver applied swapped channels ***
+VERDICT SILENT-MISMATCH
+client_exit=2
+# /data/home/root/client_v2; echo client_exit=$?
+client v2 REQUESTED left=20 right=80
+client REQUESTED bytes=50 00 14 00 00 00 00 00
+driver v1 SETVOL raw=50 00 14 00 applied left=80 right=20
+SETVOL rc=0
+client READBACK bytes=50 00 14 00 00 00 00 00
+GETVOL readback left=20 right=80 rc=0 -> READBACK OK
+APPLIED actual left=80 right=20 rc=0 -> *** SILENT MISMATCH: readback lied, driver applied swapped channels ***
+VERDICT SILENT-MISMATCH
+client_exit=2
+# slay driver_v1; sleep 1; echo driver_stopped
+driver_stopped
+[1] + Terminated           /data/home/root/driver_v1 
+# echo ===COMBO client_v1 driver_v2===
+===COMBO client_v1 driver_v2===
+# /data/home/root/driver_v2 &
+[1] 524290
+# driver v2 ready
+
+# /data/home/root/client_v1; echo client_exit=$?
+client v1 REQUESTED left=20 right=80
+client REQUESTED bytes=14 00 50 00
+driver v2 SETVOL raw=14 00 50 00 applied left=80 right=20
+SETVOL rc=0
+client READBACK bytes=14 00 50 00
+GETVOL readback left=20 right=80 rc=0 -> READBACK OK
+APPLIED actual left=80 right=20 rc=0 -> *** SILENT MISMATCH: readback lied, driver applied swapped channels ***
+VERDICT SILENT-MISMATCH
+client_exit=2
+# /data/home/root/client_v1; echo client_exit=$?
+client v1 REQUESTED left=20 right=80
+client REQUESTED bytes=14 00 50 00
+driver v2 SETVOL raw=14 00 50 00 applied left=80 right=20
+SETVOL rc=0
+client READBACK bytes=14 00 50 00
+GETVOL readback left=20 right=80 rc=0 -> READBACK OK
+APPLIED actual left=80 right=20 rc=0 -> *** SILENT MISMATCH: readback lied, driver applied swapped channels ***
+VERDICT SILENT-MISMATCH
+client_exit=2
+# slay driver_v2; sleep 1; echo driver_stopped
+driver_stopped
+[1] + Terminated           /data/home/root/driver_v2 
+# echo ===COMBO client_v2 driver_v2===
+===COMBO client_v2 driver_v2===
+# /data/home/root/driver_v2 &
+[1] 565250
+# driver v2 ready
+
+# /data/home/root/client_v2; echo client_exit=$?
+client v2 REQUESTED left=20 right=80
+client REQUESTED bytes=50 00 14 00 00 00 00 00
+driver v2 SETVOL raw=50 00 14 00 applied left=20 right=80
+SETVOL rc=0
+client READBACK bytes=50 00 14 00 00 00 00 00
+GETVOL readback left=20 right=80 rc=0 -> READBACK OK
+APPLIED actual left=20 right=80 rc=0 -> APPLIED OK
+VERDICT PASS
+client_exit=0
+# /data/home/root/client_v2; echo client_exit=$?
+client v2 REQUESTED left=20 right=80
+client REQUESTED bytes=50 00 14 00 00 00 00 00
+driver v2 SETVOL raw=50 00 14 00 applied left=20 right=80
+SETVOL rc=0
+client READBACK bytes=50 00 14 00 00 00 00 00
+GETVOL readback left=20 right=80 rc=0 -> READBACK OK
+APPLIED actual left=20 right=80 rc=0 -> APPLIED OK
+VERDICT PASS
+client_exit=0
+# slay driver_v2; sleep 1; echo driver_stopped
+driver_stopped
+[1] + Terminated           /data/home/root/driver_v2 
+# echo ===DEVCTL-PAIR-MATRIX-END===
+===DEVCTL-PAIR-MATRIX-END===
+# QEMU: Terminated
+

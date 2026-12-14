@@ -1,0 +1,15 @@
+QNX 8.0.0 x86_64 QEMU native proof — 12 Dec 2026 20:06 WIB
+Guest: QNX noname 8.0.0 2026/10/30 x86pc x86_64 (mkqnximage qemu x86_64, TCG, 2G RAM)
+Binaries built with qcc -Vgcc_ntox86_64 (QNX SDP 8.0), md5 driver 09b898f5b07aa3058f0c035dfcdf1309, client 70d4c0e919e78c46ddcaf9007321e2e4
+Driver: QNX resource manager at /dev/audiovol interpreting SETVOL payload with v2 layout (right,left)
+Client: old v1 layout {left=20,right=80}, verifies via GETVOL readback
+
+Run 1:
+SETVOL left=20 right=80 rc=0
+GETVOL readback left=20 right=80 rc=0 -> READBACK OK
+APPLIED actual left=80 right=20 rc=0 -> *** SILENT MISMATCH: driver applied swapped channels ***
+
+Run 2: identical result (repeatable)
+Run 3: identical result
+
+Verdict: silent compatibility failure reproduced on native QNX. devctl-pair kill switch: GAS.

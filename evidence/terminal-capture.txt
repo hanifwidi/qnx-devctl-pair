@@ -1,0 +1,21 @@
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+===COMBO client_v1 driver_v2===
+client v1 REQUESTED left=20 right=80
+client REQUESTED bytes=14 00 50 00
+driver v2 SETVOL raw=14 00 50 00 applied left=80 right=20
+SETVOL rc=0
+client READBACK bytes=14 00 50 00
+GETVOL readback left=20 right=80 rc=0 -> READBACK OK
+APPLIED actual left=80 right=20 rc=0 -> *** SILENT MISMATCH: readback lied, driver applied swapped channels ***
+VERDICT SILENT-MISMATCH
+client_exit=2
+===COMBO client_v2 driver_v2===
+client v2 REQUESTED left=20 right=80
+client REQUESTED bytes=50 00 14 00 00 00 00 00
+driver v2 SETVOL raw=50 00 14 00 applied left=20 right=80
+SETVOL rc=0
+client READBACK bytes=50 00 14 00 00 00 00 00
+GETVOL readback left=20 right=80 rc=0 -> READBACK OK
+APPLIED actual left=20 right=80 rc=0 -> APPLIED OK
+VERDICT PASS
+client_exit=0

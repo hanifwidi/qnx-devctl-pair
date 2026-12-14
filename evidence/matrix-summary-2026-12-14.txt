@@ -1,0 +1,17 @@
+QNX devctl-pair compatibility matrix — 14 Dec 2026 (WIB)
+Guest: QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64 (mkqnximage qemu x86_64, TCG, 2G RAM)
+Binaries: qcc -Vgcc_ntox86_64 (QNX SDP 8.0), baked via ~/qnxvm2/local/snippets/data_files.custom, run from /data/home/root/
+md5:
+2a1e9982ab690dfca6c9329245f474d6  build/client_v1
+3bad6f6c21a27b769dc65a51129c4b76  build/client_v2
+815fa8df09e20920e7028f5389762d2f  build/driver_v1
+1f8fa28c88e1a403e730dfba13f1dcce  build/driver_v2
+Raw guest output: evidence/matrix-raw-2026-12-14.txt
+
+client_v1 x driver_v1 (2 runs): REQUESTED left=20 right=80 bytes=14 00 50 00, READBACK 20/80 rc=0, APPLIED 20/80 rc=0 -> PASS
+client_v2 x driver_v1 (2 runs): REQUESTED left=20 right=80 bytes=50 00 14 00 00 00 00 00, READBACK 20/80 rc=0, APPLIED 80/20 rc=0 -> SILENT-MISMATCH caught
+client_v1 x driver_v2 (2 runs): REQUESTED left=20 right=80 bytes=14 00 50 00, READBACK 20/80 rc=0, APPLIED 80/20 rc=0 -> SILENT-MISMATCH caught
+client_v2 x driver_v2 (2 runs): REQUESTED left=20 right=80 bytes=50 00 14 00 00 00 00 00, READBACK 20/80 rc=0, APPLIED 20/80 rc=0 -> PASS (fixed: layouts agree)
+
+All SETVOL/GETVOL rc=0 in all 8 runs. Matched layouts clean; mismatched layouts detected by applied-state probe, not passed silently.
+ABI checker: v1->v2 LAYOUT-CHANGED exit 2 (left 0->2, right 2->0, order swap, size 4->8); identical pairs COMPATIBLE exit 0; unit tests 10 passed 0 failed.
