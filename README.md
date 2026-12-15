@@ -44,8 +44,10 @@ source ~/qnx800/qnxsdp-env.sh   # QNX SDP 8.0
 python3 tools/abi_check.py headers/v1/audiovol.h headers/v2/audiovol.h  # exit 2
 python3 tests/test_abi_check.py                                          # 10 passed
 python3 tools/run_matrix.py --image-dir ~/qnxvm2 --log evidence/matrix-raw.txt
-python3 report/generate_report.py
+python3 report/generate_report.py evidence/matrix-raw.txt
 ```
+
+Without an argument, the generator reads the archived 14 December guest log that backs this submission; pass your own log path to report your run.
 
 Full from-scratch walkthrough (myQNX → SDP → QEMU image → matrix):
 [codelab/the-round-trip-that-lied.md](codelab/the-round-trip-that-lied.md).

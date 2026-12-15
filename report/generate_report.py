@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import abi_check
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-LOG = os.path.join(ROOT, "evidence/matrix-raw-2026-12-14.txt")
+LOG = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "evidence/matrix-raw-2026-12-14.txt")
 
 def parse_matrix(raw):
     combos, cur, run = {}, None, None
@@ -108,7 +108,7 @@ COMPATIBLE (exit 0). Offsets are cross-checked against a host-compiled
 python3 tools/abi_check.py headers/v1/audiovol.h headers/v2/audiovol.h
 python3 tests/test_abi_check.py
 python3 tools/run_matrix.py --image-dir ~/qnxvm2 --log evidence/matrix-raw.txt
-python3 report/generate_report.py</pre>
+python3 report/generate_report.py evidence/matrix-raw.txt</pre>
 <p>Full step-by-step: <code>codelab/the-round-trip-that-lied.md</code>.
 Raw guest output: <code>evidence/matrix-raw-2026-12-14.txt</code>.</p>
 </body></html>"""

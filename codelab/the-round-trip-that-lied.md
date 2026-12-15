@@ -126,11 +126,11 @@ the v2 layout, the mismatch is gone, proven on the same live guest.
 ## 6. Generate the report
 
 ```sh
-python3 report/generate_report.py
+python3 report/generate_report.py evidence/matrix-raw.txt
 xdg-open report/index.html
 ```
 
-The report is parsed from the raw guest log — requested/readback/
+Without an argument, the generator reads the archived 14 December guest log that backs this submission; pass your own log path to report your run. The report is parsed from the raw guest log — requested/readback/
 applied values, payload bytes, the Before/Fixed pair, and the checker
 summary. Nothing is typed by hand.
 
